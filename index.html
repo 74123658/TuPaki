@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tupaki - Diagnóstico, Simulador y Planes de Suscripción</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tupaki: {
+              brown: {
+                50: '#FAF6F0',
+                100: '#F3E8DC',
+                200: '#E5D0BA',
+                600: '#8B5A2B',
+                700: '#6F421B',
+                800: '#553011',
+                900: '#3E1F07', // Café Profundo Premium
+              },
+              yellow: {
+                50: '#FFFDF0',
+                100: '#FEF9C3',
+                400: '#FACC15',
+                500: '#EAB308', // Amarillo Vivo
+                600: '#CA8A04',
+              },
+              green: {
+                50: '#F0FDF4',
+                100: '#DCFCE7',
+                500: '#10B981',
+                600: '#059669', // Verde Vibrante
+                700: '#047857',
+              }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    h1, h2, h3, h4, h5, .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+    /* Estilos personalizados para inputs de rango */
+    input[type="range"]::-webkit-slider-thumb {
+      background: #059669;
+      border: 2px solid #FFFFFF;
+      border-radius: 9999px;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      -webkit-appearance: none;
+    }
+    input[type="range"]::-moz-range-thumb {
+      background: #059669;
+      border: 2px solid #FFFFFF;
+      border-radius: 9999px;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-tupaki-brown-50 via-white to-tupaki-yellow-50/40 text-slate-900 min-h-screen p-2 md:p-6 flex items-center justify-center">
+
+  <!-- Contenedor Principal de la App -->
+  <div class="w-full max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-tupaki-brown-100 transition-all duration-300 relative">
+    
+    <!-- Encabezado Principal Premium -->
+    <header class="bg-gradient-to-r from-tupaki-brown-900 via-tupaki-brown-800 to-tupaki-yellow-600 p-5 md:p-6 text-white relative">
+      <div class="absolute top-4 right-4 flex items-center space-x-2 bg-white/10 px-3 py-1 rounded-full border border-white/20">
+        <span class="w-2.5 h-2.5 rounded-full bg-tupaki-green-500 animate-pulse"></span>
+        <span class="text-xs font-semibold tracking-wider text-tupaki-yellow-100 font-display">TUPAKI VIVO</span>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        <div class="bg-white text-tupaki-brown-900 p-3 rounded-2xl font-bold text-2xl tracking-tight shadow-md border-2 border-tupaki-yellow-500 flex items-center justify-center w-12 h-12 shrink-0">
+          Tpk
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-none">
+            TUPAKI <span class="text-tupaki-yellow-400">Impulso Digital</span>
+          </h1>
+          <p class="text-xs text-tupaki-brown-100 mt-1.5 font-medium max-w-xl">
+            Plataforma de Fomento Digital · Diagnóstico de Madurez, Simulador Financiero y Suscripciones Activas
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de Navegación del Prototipo -->
+    <div class="bg-tupaki-brown-100/60 border-b border-tupaki-brown-200/50 px-4 py-2.5 flex overflow-x-auto items-center space-x-2 text-sm text-slate-700 scrollbar-none">
+      <button id="tab-welcome" onclick="switchTab('welcome')" class="tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 bg-tupaki-brown-800 text-white shadow-sm">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        <span>Inicio</span>
+      </button>
+      <button id="tab-diagnostic" onclick="switchTab('diagnostic')" class="tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 text-tupaki-brown-900 hover:bg-tupaki-brown-200/50">
+        <i data-lucide="help-circle" class="w-4 h-4"></i>
+        <span>1. Diagnóstico e Impacto</span>
+      </button>
+      <button id="tab-checklist" onclick="switchTab('checklist')" class="tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 text-tupaki-brown-900 hover:bg-tupaki-brown-200/50">
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+        <span>2. Plan de Trabajo</span>
+      </button>
+      <button id="tab-organigrama" onclick="switchTab('organigrama')" class="tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 text-tupaki-brown-900 hover:bg-tupaki-brown-200/50">
+        <i data-lucide="credit-card" class="w-4 h-4"></i>
+        <span>3. Suscripción y Contrato</span>
+      </button>
+
+      <div class="flex-grow"></div>
+      
+      <button onclick="showResetModal()" class="text-xs text-tupaki-brown-700 hover:text-red-600 transition-colors flex items-center space-x-1 py-1 px-2.5 hover:bg-red-50 rounded-lg font-bold border border-transparent hover:border-red-200" title="Reiniciar aplicación">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Reiniciar</span>
+      </button>
+    </div>
+
+    <!-- Contenedor de Vistas -->
+    <main class="p-4 md:p-6">
+      
+      <!-- VISTA INICIAL / WELCOME -->
+      <section id="view-welcome" class="space-y-6">
+        <!-- Banner de Impacto de Alianza -->
+        <div class="bg-gradient-to-br from-tupaki-brown-50 to-tupaki-yellow-100/50 border border-tupaki-brown-200/60 rounded-2xl p-5 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center space-x-1.5 bg-tupaki-brown-900 text-tupaki-yellow-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+              <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+              <span>Iniciativa de Reactivación Tulancingo</span>
+            </div>
+            <h2 class="text-xl md:text-2xl font-extrabold text-tupaki-brown-900 leading-tight">
+              ¿Tu negocio pierde hasta el 30% de sus ingresos en comisiones de platforms?
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              En Hidalgo, el **96.8% de los comercios son MiPyMEs**. La misión de **Tupaki** es empoderar a 500 micronegocios locales para que incursionen en la digitalización sin intermediarios abusivos, con capacitación continua y una estructura de costos fija.
+            </p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border-2 border-tupaki-yellow-400 shadow-md flex flex-col items-center justify-center text-center shrink-0 w-full md:w-44 bg-gradient-to-b from-white to-tupaki-yellow-50">
+            <span class="text-4xl font-black text-tupaki-green-600">0%</span>
+            <span class="text-xs text-tupaki-brown-800 uppercase font-extrabold tracking-wider mt-1">Comisión por Venta</span>
+            <span class="text-[10px] text-tupaki-brown-600 font-semibold mt-1 bg-tupaki-yellow-100 px-2 py-0.5 rounded-full">Modelo de Suscripción</span>
+          </div>
+        </div>
+
+        <!-- Formulario Inicial y Estadísticas Rápidas -->
+        <div class="grid md:grid-cols-5 gap-6 items-stretch">
+          <form id="welcome-form" onsubmit="startDiagnostic(event)" class="bg-white border-2 border-tupaki-brown-200 rounded-2xl p-5 md:p-6 space-y-4 shadow-sm md:col-span-3 flex flex-col justify-between">
+            <div class="space-y-4">
+              <h3 class="font-bold text-lg text-tupaki-brown-900 flex items-center space-x-2 border-b pb-3 border-slate-100">
+                <i data-lucide="store" class="text-tupaki-yellow-500 w-5 h-5"></i>
+                <span>Comienza la Evaluación de tu Comercio</span>
+              </h3>
+              
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-tupaki-brown-800 uppercase tracking-wider">Nombre del Comercio o Marca</label>
+                <input 
+                  type="text" 
+                  id="business-name"
+                  required
+                  placeholder="Ej. Tacos El Padrino Tulancingo" 
+                  class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-tupaki-yellow-500/30 focus:border-tupaki-brown-800 text-sm transition-all"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold text-tupaki-brown-800 uppercase tracking-wider">Municipio (Hidalgo)</label>
+                  <select 
+                    id="municipality"
+                    class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-tupaki-yellow-500/30 focus:border-tupaki-brown-800 text-sm transition-all font-semibold text-slate-800"
+                  >
+                    <option value="Tulancingo de Bravo">Tulancingo de Bravo (1,160 MiPyMEs)</option>
+                    <option value="Pachuca de Soto">Pachuca de Soto (10,015 MiPyMEs)</option>
+                    <option value="Mineral de la Reforma">Mineral de la Reforma (2,214 MiPyMEs)</option>
+                    <option value="Santiago Tulantepec">Santiago Tulantepec (450 MiPyMEs)</option>
+                    <option value="Cuautepec de Hinojosa">Cuautepec de Hinojosa (520 MiPyMEs)</option>
+                    <option value="Acatlán">Acatlán (180 MiPyMEs)</option>
+                    <option value="Acaxochitlán">Acaxochitlán (310 MiPyMEs)</option>
+                  </select>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold text-tupaki-brown-800 uppercase tracking-wider">Giro de Negocio</label>
+                  <select 
+                    id="business-sector"
+                    class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-tupaki-yellow-500/30 focus:border-tupaki-brown-800 text-sm transition-all font-semibold text-slate-800"
+                  >
+                    <option value="Alimentos Preparados">Alimentos Preparados</option>
+                    <option value="Comercio Local / Tienda">Comercio Local / Tienda</option>
+                    <option value="Servicios Especializados">Servicios Especializados</option>
+                    <option value="Oficios e Instalaciones">Oficios e Instalaciones</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button 
+              type="submit" 
+              class="w-full bg-tupaki-brown-800 hover:bg-tupaki-brown-900 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all duration-300 hover:scale-[1.01] active:scale-95 flex items-center justify-center space-x-2 mt-4"
+            >
+              <span class="font-display text-base">Iniciar Diagnóstico y Simulación</span>
+              <i data-lucide="arrow-right" class="text-tupaki-yellow-400 w-5 h-5"></i>
+            </button>
+          </form>
+
+          <!-- Beneficios e Información de Hidalgo -->
+          <div class="bg-gradient-to-br from-tupaki-brown-900 to-tupaki-brown-800 text-white rounded-2xl p-6 flex flex-col justify-between md:col-span-2 space-y-4 shadow-md border-t-4 border-tupaki-yellow-500">
+            <div class="space-y-3">
+              <span class="text-[10px] font-bold text-tupaki-yellow-400 bg-white/10 px-2.5 py-1 rounded-full border border-white/10 uppercase tracking-widest">
+                Ventajas de la Aplicación
+              </span>
+              <h4 class="font-bold text-lg text-white font-display">Tupaki te respalda:</h4>
+              <ul class="space-y-3 text-xs text-tupaki-brown-100">
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-yellow-400 shrink-0 mt-0.5 w-4 h-4"></i>
+                  <span><strong>Maturity Score:</strong> Descubre de forma objetiva la madurez digital actual de tu comercio.</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-yellow-400 shrink-0 mt-0.5 w-4 h-4"></i>
+                  <span><strong>Simulador de Retorno:</strong> Mira de forma transparente el ahorro inmediato que obtienes.</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-yellow-400 shrink-0 mt-0.5 w-4 h-4"></i>
+                  <span><strong>Infraestructura Local:</strong> El proyecto se alinea con la CANACO Tulancingo para reactivación sustentable.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="text-[10px] text-tupaki-brown-200 italic pt-2 border-t border-tupaki-brown-700">
+              *Tupaki® es marca registrada ante el IMPI con expediente 2548611, impulsando la economía hidalguense.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA DIAGNÓSTICO (PREGUNTAS) -->
+      <section id="view-diagnostic" class="hidden max-w-3xl mx-auto space-y-6 py-2">
+        <div class="flex items-center justify-between text-xs text-tupaki-brown-800 font-bold tracking-wider">
+          <span id="diagnostic-progress-text">PREGUNTA 1 DE 5</span>
+          <span id="diagnostic-percent" class="text-tupaki-green-600 bg-tupaki-green-50 px-2 py-0.5 rounded-full border border-tupaki-green-200">
+            0% Completado
+          </span>
+        </div>
+        
+        <!-- Barra de progreso de color vivo -->
+        <div class="w-full bg-tupaki-brown-100 rounded-full h-3 border border-tupaki-brown-200 overflow-hidden">
+          <div 
+            id="diagnostic-progress-bar"
+            class="bg-gradient-to-r from-tupaki-yellow-400 to-tupaki-green-600 h-full rounded-full transition-all duration-500 ease-out"
+            style="width: 20%"
+          ></div>
+        </div>
+
+        <!-- Tarjeta de Pregunta -->
+        <div class="space-y-4">
+          <div class="bg-gradient-to-r from-tupaki-brown-50 to-white border-l-4 border-tupaki-yellow-500 p-5 rounded-r-xl shadow-sm">
+            <div class="flex items-start space-x-3">
+              <i data-lucide="help-circle" class="text-tupaki-brown-850 shrink-0 mt-1 w-6 h-6"></i>
+              <h3 id="question-title" class="font-bold text-lg md:text-xl text-tupaki-brown-900 leading-snug font-display">
+                ¿Pregunta diagnóstica?
+              </h3>
+            </div>
+          </div>
+
+          <!-- Opciones de respuesta -->
+          <div id="question-options" class="grid gap-3">
+            <!-- Cargadas dinámicamente -->
+          </div>
+        </div>
+
+        <div class="bg-tupaki-yellow-50 border border-tupaki-yellow-200 p-4 rounded-xl text-xs text-tupaki-brown-900 flex items-start space-x-2.5 shadow-sm">
+          <i data-lucide="info" class="text-tupaki-brown-700 shrink-0 mt-0.5 w-4 h-4"></i>
+          <p class="leading-relaxed">
+            <strong>Dato Tecnológico local:</strong> Según Conacyt, el sector de las TIC es de alta especialización emergente en Hidalgo. Tupaki ayuda a acelerar este crecimiento integrando de forma sencilla el e-commerce a los comercios de Tulancingo.
+          </p>
+        </div>
+      </section>
+
+      <!-- VISTA RESULTADOS & SIMULADOR -->
+      <section id="view-results" class="hidden space-y-8">
+        
+        <!-- Tarjeta Principal de Madurez Digital -->
+        <div class="bg-gradient-to-br from-tupaki-brown-900 via-tupaki-brown-800 to-tupaki-brown-900 text-white rounded-2xl p-5 md:p-6 shadow-lg border-b-4 border-tupaki-yellow-400">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-3 text-center md:text-left">
+              <div class="inline-flex items-center space-x-1.5 bg-tupaki-yellow-400 text-tupaki-brown-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-md">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                <span>Diagnóstico Final</span>
+              </div>
+              
+              <h2 class="text-2xl md:text-3xl font-extrabold font-display leading-tight">
+                <span id="results-business-name">Tu Negocio</span>: <span id="results-tier-title" class="text-tupaki-yellow-400">Semilla Digital</span>
+              </h2>
+              <p id="results-tier-desc" class="text-sm text-tupaki-brown-100 max-w-xl leading-relaxed">
+                Nivel obtenido de madurez.
+              </p>
+            </div>
+
+            <!-- Medidor circular de puntuación -->
+            <div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+              <svg class="absolute w-full h-full transform -rotate-90">
+                <circle cx="72" cy="72" r="60" stroke="#5c3a21" stroke-width="10" fill="transparent" />
+                <circle 
+                  id="results-score-circle"
+                  cx="72" 
+                  cy="72" 
+                  r="60" 
+                  stroke="#facc15" 
+                  stroke-width="10" 
+                  fill="transparent" 
+                  stroke-dasharray="376.8"
+                  stroke-dashoffset="376.8"
+                  stroke-linecap="round"
+                  class="transition-all duration-1000 ease-out"
+                />
+              </svg>
+              <div class="text-center z-10">
+                <span id="results-score-text" class="text-4xl font-extrabold text-white font-display">0</span>
+                <span class="text-tupaki-yellow-400 text-sm block font-bold">/ 100 Pts</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recomendación Práctica -->
+          <div class="mt-5 p-4 bg-white/10 rounded-xl border border-white/10 flex items-start space-x-3 text-sm">
+            <i data-lucide="book-open" class="text-tupaki-yellow-400 shrink-0 mt-0.5 w-5 h-5"></i>
+            <div>
+              <strong class="text-tupaki-yellow-300 font-semibold">Sugerencia recomendada:</strong>
+              <p id="results-tier-tip" class="text-xs text-tupaki-brown-100 leading-relaxed mt-1">Sugerencia personalizada.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid del Simulador Financiero e Impacto de Ahorro -->
+        <div class="grid md:grid-cols-12 gap-6 items-stretch">
+          
+          <!-- Bloque de Parámetros de Simulación -->
+          <div class="bg-white border-2 border-tupaki-brown-200 rounded-2xl p-5 md:p-6 shadow-sm md:col-span-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <h3 class="font-bold text-lg text-tupaki-brown-900 border-b pb-3 border-tupaki-brown-100 flex items-center space-x-2">
+                <i data-lucide="calculator" class="text-tupaki-green-600 w-5 h-5"></i>
+                <span class="font-display">Simula tus Comisiones</span>
+              </h3>
+
+              <!-- Slider de Ventas Digitales -->
+              <div class="space-y-2">
+                <div class="flex justify-between items-center text-xs font-bold text-tupaki-brown-800">
+                  <span>VENTAS DIGITALES MENSUALES</span>
+                  <span id="sales-display" class="text-tupaki-green-700 bg-tupaki-green-50 border border-tupaki-green-200 px-3 py-1 rounded-lg text-sm font-extrabold font-display">
+                    $18,000 MXN
+                  </span>
+                </div>
+                <input 
+                  type="range" 
+                  id="sales-slider"
+                  min="3000" 
+                  max="100000" 
+                  step="1000"
+                  value="18000"
+                  class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer border border-slate-200"
+                  oninput="updateSimulation()"
+                />
+                <div class="flex justify-between text-[10px] text-slate-500 font-semibold">
+                  <span>$3,000</span>
+                  <span>$50,000</span>
+                  <span>$100,000+</span>
+                </div>
+              </div>
+
+              <!-- Plataforma Comparativa -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-tupaki-brown-800 uppercase tracking-wider">
+                  Plataforma de reparto actual
+                </label>
+                <select 
+                  id="competitor-select"
+                  class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-tupaki-green-500/30 focus:border-tupaki-brown-800 text-sm font-semibold text-slate-800 transition-all"
+                  onchange="updateSimulation()"
+                >
+                  <option value="didi">Didi Food (30% comisión)</option>
+                  <option value="wish">Wish (30% comisión)</option>
+                  <option value="goopy">Goopy Delivery & Taxi (25% comisión)</option>
+                  <option value="tulan">Tulan Entrega (15% comisión)</option>
+                  <option value="central">Central Gastronomía (15% comisión)</option>
+                  <option value="togly">Togly / Flyz (10% comisión)</option>
+                </select>
+                <p id="competitor-desc" class="text-[11px] text-slate-500 leading-normal italic">
+                  * Comisión más alta por pedido del mercado local.
+                </p>
+              </div>
+
+              <!-- Cuota de Suscripción Tupaki -->
+              <div class="space-y-2 pt-2 border-t border-tupaki-brown-100">
+                <div class="flex justify-between items-center text-xs font-bold text-tupaki-brown-800">
+                  <span>SUSCRIPCIÓN TUPAKI PROPUESTA</span>
+                  <span id="fee-display" class="text-tupaki-brown-850 bg-tupaki-yellow-100 border border-tupaki-yellow-400 px-2.5 py-0.5 rounded text-xs font-extrabold">
+                    $500 MXN / mes
+                  </span>
+                </div>
+                <input 
+                  type="range" 
+                  id="fee-slider"
+                  min="199" 
+                  max="1500" 
+                  step="50"
+                  value="500"
+                  class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer border border-slate-200"
+                  oninput="updateSimulation()"
+                />
+                <div class="flex justify-between text-[10px] text-slate-500">
+                  <span>$199 / mes</span>
+                  <span>$1,500 / mes</span>
+                </div>
+              </div>
+            </div>
+
+            <button 
+              onclick="switchTab('checklist')"
+              class="w-full bg-tupaki-green-600 hover:bg-tupaki-green-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all duration-300 hover:scale-[1.01] active:scale-95 flex items-center justify-center space-x-2 mt-4"
+            >
+              <span class="font-display">Ver tu Plan de Acción</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Bloque de Ahorro y Comparador Visual -->
+          <div class="bg-white border-2 border-tupaki-brown-200 rounded-2xl p-5 md:p-6 shadow-sm md:col-span-7 flex flex-col justify-between space-y-5">
+            
+            <!-- Tarjeta de Ahorro Netamente Visible -->
+            <div class="bg-gradient-to-br from-tupaki-green-50 to-tupaki-green-100/50 border border-tupaki-green-300 rounded-2xl p-5 text-center space-y-1 relative overflow-hidden">
+              <span class="text-[10px] font-extrabold text-tupaki-green-700 tracking-widest uppercase block">
+                AHORRO ANUAL NETO CON TUPAKI
+              </span>
+              <div id="saving-annual" class="text-3xl md:text-4xl font-black text-tupaki-green-700 tracking-tight font-display">
+                $51,600 MXN
+              </div>
+              <p class="text-xs text-tupaki-green-800 font-semibold">
+                Equivale a un ahorro mensual neto de <strong id="saving-monthly">$4,300 MXN</strong> devuelto a tu caja de cobro.
+              </p>
+            </div>
+
+            <!-- Gráfico de barras premium integrado con Tailwind -->
+            <div class="space-y-4">
+              <h4 class="text-xs font-bold text-tupaki-brown-800 uppercase tracking-wider text-center">
+                Gasto de Venta Anual Absoluto (Pérdidas vs. Suscripción)
+              </h4>
+              
+              <div class="flex items-end justify-center space-x-12 h-36 pt-4 border-b border-slate-200">
+                <!-- Barra Competidor -->
+                <div class="flex flex-col items-center w-24 space-y-1 group">
+                  <span id="chart-competitor-val" class="text-xs font-extrabold text-slate-700">$64,800</span>
+                  <div 
+                    id="chart-competitor-bar"
+                    class="w-full bg-[#CA8A04] rounded-t-lg transition-all duration-700 ease-out min-h-[10px]"
+                    style="height: 100%"
+                  ></div>
+                  <span id="chart-competitor-label" class="text-[10px] font-bold text-slate-500 mt-1 truncate text-center w-24">Didi Food</span>
+                </div>
+
+                <!-- Barra Tupaki -->
+                <div class="flex flex-col items-center w-24 space-y-1 group">
+                  <span id="chart-tupaki-val" class="text-xs font-extrabold text-tupaki-green-600">$6,000</span>
+                  <div 
+                    id="chart-tupaki-bar"
+                    class="w-full bg-tupaki-green-600 rounded-t-lg transition-all duration-700 ease-out min-h-[10px]"
+                    style="height: 10%"
+                  ></div>
+                  <span class="text-[10px] font-bold text-tupaki-green-700 mt-1">Membresía Tupaki</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contexto de unidades económicas del Municipio -->
+            <div class="text-[11px] text-slate-600 border-t border-slate-100 pt-3 flex items-start space-x-2">
+              <i data-lucide="alert-circle" class="text-tupaki-yellow-500 shrink-0 mt-0.5 w-4 h-4"></i>
+              <p class="leading-relaxed">
+                En el municipio de <strong id="results-municipality-label">Tulancingo de Bravo</strong> existen múltiples MiPyMEs del sector <strong id="results-sector-label">Alimentos Preparados</strong>. Este ahorro anual sustenta salarios fijos o el desarrollo de tu propio canal de entregas local.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Resumen Demográfico e INEGI -->
+        <div class="bg-gradient-to-r from-tupaki-brown-900 to-tupaki-brown-800 text-white rounded-xl p-5 border-l-4 border-tupaki-yellow-400 shadow-sm flex items-start space-x-4">
+          <div class="bg-white/10 p-2.5 rounded-lg text-tupaki-yellow-400 shrink-0">
+            <i data-lucide="trending-up" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <h4 class="text-sm font-bold text-white font-display">Estadística INEGI relevante para Hidalgo:</h4>
+            <p class="text-xs text-tupaki-brown-100 leading-relaxed">
+              El comercio al por menor es el principal sustento en el estado de Hidalgo, aportando el 28.2% de la economía de las MiPyMEs. Sin embargo, las comisiones de intermediarios y la falta de digitalización merman severamente los negocios locales. Tupaki reduce a cero las comisiones por pedido mediante esta alianza gremial.
+            </p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- VISTA PLAN DE TRABAJO (CHECKLIST) -->
+      <section id="view-checklist" class="hidden max-w-3xl mx-auto space-y-6 py-2">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center space-x-1.5 bg-tupaki-yellow-100 text-tupaki-brown-950 border border-tupaki-yellow-400 text-xs font-bold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+            <span>Tu Plan de Transición Digital</span>
+          </div>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-tupaki-brown-900 font-display">
+            Ruta de Transición para <span id="checklist-business-name" class="text-tupaki-brown-800">tu Comercio</span>
+          </h2>
+          <p class="text-sm text-slate-600 max-w-xl mx-auto">
+            Sigue estos 5 pasos recomendados para erradicar la brecha tecnológica y sumarte exitosamente a la red de Tupaki.
+          </p>
+        </div>
+
+        <!-- Checklist Interactivo -->
+        <div class="bg-white border-2 border-tupaki-brown-200 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
+          <div class="flex justify-between items-center border-b pb-3 border-slate-100">
+            <h3 class="font-bold text-tupaki-brown-900 text-xs uppercase tracking-wider">
+              Acciones Estratégicas
+            </h3>
+            <span id="checklist-counter" class="text-xs font-bold text-tupaki-green-700 bg-tupaki-green-50 border border-tupaki-green-200 px-3 py-1 rounded-full">
+              0 de 5 Completados
+            </span>
+          </div>
+
+          <!-- Items del Checklist -->
+          <div class="space-y-3">
+            
+            <div id="task-catalog" onclick="toggleTask('task_catalog')" class="task-card cursor-pointer w-full text-left p-4 rounded-xl border border-slate-200 hover:bg-tupaki-brown-50 text-slate-800 transition-all flex items-start space-x-3.5 bg-white">
+              <div id="check-box-catalog" class="w-5 h-5 rounded-md border border-slate-300 bg-white flex items-center justify-center shrink-0 mt-0.5 transition-all">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-white hidden"></i>
+              </div>
+              <div class="space-y-1">
+                <span class="font-bold text-sm block text-tupaki-brown-900">1. Digitalización de Catálogo de Productos y Oferta</span>
+                <p class="text-xs text-slate-500 leading-normal">
+                  Estructura tus productos con descripciones detalladas y precios definidos para evitar las infinitas conversaciones por mensajería manual.
+                </p>
+              </div>
+            </div>
+
+            <div id="task-canaco" onclick="toggleTask('task_canaco')" class="task-card cursor-pointer w-full text-left p-4 rounded-xl border border-slate-200 hover:bg-tupaki-brown-50 text-slate-800 transition-all flex items-start space-x-3.5 bg-white">
+              <div id="check-box-canaco" class="w-5 h-5 rounded-md border border-slate-300 bg-white flex items-center justify-center shrink-0 mt-0.5 transition-all">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-white hidden"></i>
+              </div>
+              <div class="space-y-1">
+                <span class="font-bold text-sm block text-tupaki-brown-900">2. Activación del Convenio CANACO Tulancingo</span>
+                <p class="text-xs text-slate-500 leading-normal">
+                  Presenta tu afiliación comercial a la Cámara de Comercio de Tulancingo para validar el soporte de difusión y campañas digitales colectivas.
+                </p>
+              </div>
+            </div>
+
+            <div id="task-staff" onclick="toggleTask('task_staff')" class="task-card cursor-pointer w-full text-left p-4 rounded-xl border border-slate-200 hover:bg-tupaki-brown-50 text-slate-800 transition-all flex items-start space-x-3.5 bg-white">
+              <div id="check-box-staff" class="w-5 h-5 rounded-md border border-slate-300 bg-white flex items-center justify-center shrink-0 mt-0.5 transition-all">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-white hidden"></i>
+              </div>
+              <div class="space-y-1">
+                <span class="font-bold text-sm block text-tupaki-brown-900">3. Capacitación en Comercio Electrónico de Tupaki</span>
+                <p class="text-xs text-slate-500 leading-normal">
+                  Inscribe a por lo menos 2 personas de tu personal de trabajo en los talleres presenciales y virtuales de logística y pedidos digitales.
+                </p>
+              </div>
+            </div>
+
+            <div id="task-payments" onclick="toggleTask('task_payments')" class="task-card cursor-pointer w-full text-left p-4 rounded-xl border border-slate-200 hover:bg-tupaki-brown-50 text-slate-800 transition-all flex items-start space-x-3.5 bg-white">
+              <div id="check-box-payments" class="w-5 h-5 rounded-md border border-slate-300 bg-white flex items-center justify-center shrink-0 mt-0.5 transition-all">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-white hidden"></i>
+              </div>
+              <div class="space-y-1">
+                <span class="font-bold text-sm block text-tupaki-brown-900">4. Configuración de Pasarela de Pago Híbrida</span>
+                <p class="text-xs text-slate-500 leading-normal">
+                  Define tus formas de entrega y activa cobros directos en efectivo y tarjeta con sistemas integrados de seguridad para mitigar el fraude.
+                </p>
+              </div>
+            </div>
+
+            <div id="task-launch" onclick="toggleTask('task_launch')" class="task-card cursor-pointer w-full text-left p-4 rounded-xl border border-slate-200 hover:bg-tupaki-brown-50 text-slate-800 transition-all flex items-start space-x-3.5 bg-white">
+              <div id="check-box-launch" class="w-5 h-5 rounded-md border border-slate-300 bg-white flex items-center justify-center shrink-0 mt-0.5 transition-all">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-white hidden"></i>
+              </div>
+              <div class="space-y-1">
+                <span class="font-bold text-sm block text-tupaki-brown-900">5. Lanzamiento de Campaña de Fidelización Digital</span>
+                <p class="text-xs text-slate-500 leading-normal">
+                  Utiliza volantes físicos y códigos QR provistos por Tupaki para orientar el tráfico de tus comensales recurrentes hacia tu propia app de pedidos.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Campaña de Soporte Colectivo -->
+        <div class="bg-gradient-to-br from-tupaki-brown-900 to-tupaki-brown-800 text-white rounded-2xl p-6 text-center space-y-4 border-b-4 border-tupaki-yellow-400 shadow-lg">
+          <div class="space-y-2 max-w-lg mx-auto">
+            <h4 class="text-xl font-bold text-white font-display">¿Listo para consolidar tu canal digital en Hidalgo?</h4>
+            <p class="text-xs text-tupaki-brown-100 leading-relaxed">
+              Tupaki te respalda de la mano con la Cámara de Comercio local para que construyas tu propia base de datos de clientes e incrementes tus utilidades de inmediato.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button 
+              onclick="switchTab('organigrama')"
+              class="w-full sm:w-auto bg-tupaki-yellow-500 hover:bg-tupaki-yellow-600 text-tupaki-brown-950 font-bold py-3 px-6 rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-95 text-xs uppercase tracking-wider shadow-md"
+            >
+              Ver Planes de Suscripción
+            </button>
+            <button 
+              onclick="switchTab('diagnostic')"
+              class="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white font-semibold py-3 px-5 rounded-xl border border-white/20 text-xs transition-all"
+            >
+              Revisar Simulador de Ahorro
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA PLANES DE SUSCRIPCIÓN (REEMPLAZA ORGANIGRAMA Y NÓMINA) -->
+      <section id="view-organigrama" class="hidden space-y-6">
+        <div class="text-center space-y-2 max-w-2xl mx-auto">
+          <div class="inline-flex items-center space-x-1.5 bg-tupaki-green-100 text-tupaki-green-800 border border-tupaki-green-300 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+            <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+            <span>Planes de Pago Flexibles</span>
+          </div>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-tupaki-brown-900 font-display">
+            Suscripciones Tupaki Sin Comisiones
+          </h2>
+          <p class="text-sm text-slate-600">
+            Escoge el esquema de pago ideal para tu comercio. Digitalízate hoy y olvídate de perder hasta el 30% por cada venta.
+          </p>
+        </div>
+
+        <!-- Rejilla de Planes de Pago -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch pt-2">
+          
+          <!-- PLAN MENSUAL -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:border-tupaki-brown-600 transition-all duration-300">
+            <div class="space-y-4">
+              <div class="border-b pb-4">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-slate-100 px-2 py-0.5 rounded">FLEXIBLE</span>
+                <h3 class="font-bold text-lg text-tupaki-brown-900 mt-1">Plan Mensual</h3>
+                <div class="mt-2 flex items-baseline">
+                  <span class="text-3xl font-black text-slate-900">$500</span>
+                  <span class="text-xs text-slate-500 ml-1">MXN / mes</span>
+                </div>
+                <p class="text-[11px] text-red-600 font-bold mt-2 flex items-center space-x-1">
+                  <i data-lucide="alert-circle" class="w-3 h-3"></i>
+                  <span>Ninguna actualización incluida</span>
+                </p>
+              </div>
+              
+              <ul class="space-y-2.5 text-xs text-slate-600">
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>0% comisiones de venta</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Catálogo digital activo</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Soporte por correo</span>
+                </li>
+                <li class="flex items-start space-x-2 text-slate-400 line-through">
+                  <i data-lucide="x" class="text-slate-400 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Actualizaciones de diseño</span>
+                </li>
+              </ul>
+            </div>
+            
+            <button 
+              onclick="redirectToWhatsApp('Mensual', '$500 MXN')" 
+              class="w-full mt-6 bg-slate-100 hover:bg-tupaki-brown-100 text-tupaki-brown-900 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-all"
+            >
+              <span>Contratar Plan</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- PLAN TRIMESTRAL -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:border-tupaki-brown-600 transition-all duration-300">
+            <div class="space-y-4">
+              <div class="border-b pb-4">
+                <span class="text-[10px] font-bold text-tupaki-green-600 uppercase tracking-wider bg-tupaki-green-50 px-2 py-0.5 rounded">AHORRO 10%</span>
+                <h3 class="font-bold text-lg text-tupaki-brown-900 mt-1">Plan Trimestral</h3>
+                <div class="mt-2 flex items-baseline">
+                  <span class="text-3xl font-black text-slate-900">$1,350</span>
+                  <span class="text-xs text-slate-500 ml-1">MXN / trimestre</span>
+                </div>
+                <p class="text-[11px] text-tupaki-green-600 font-bold mt-2 flex items-center space-x-1">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  <span>1 actualización incluida</span>
+                </p>
+              </div>
+              
+              <ul class="space-y-2.5 text-xs text-slate-600">
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>0% comisiones de venta</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Catálogo digital activo</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Soporte técnico prioritario</span>
+                </li>
+                <li class="flex items-start space-x-2 text-tupaki-brown-800 font-medium">
+                  <i data-lucide="refresh-cw" class="text-tupaki-yellow-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>1 cambio/actualización gratis</span>
+                </li>
+              </ul>
+            </div>
+            
+            <button 
+              onclick="redirectToWhatsApp('Trimestral', '$1,350 MXN')" 
+              class="w-full mt-6 bg-slate-100 hover:bg-tupaki-brown-100 text-tupaki-brown-900 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-all"
+            >
+              <span>Contratar Plan</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- PLAN SEMESTRAL -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:border-tupaki-brown-600 transition-all duration-300">
+            <div class="space-y-4">
+              <div class="border-b pb-4">
+                <span class="text-[10px] font-bold text-tupaki-green-600 uppercase tracking-wider bg-tupaki-green-50 px-2 py-0.5 rounded">AHORRO 20%</span>
+                <h3 class="font-bold text-lg text-tupaki-brown-900 mt-1">Plan Semestral</h3>
+                <div class="mt-2 flex items-baseline">
+                  <span class="text-3xl font-black text-slate-900">$2,400</span>
+                  <span class="text-xs text-slate-500 ml-1">MXN / semestre</span>
+                </div>
+                <p class="text-[11px] text-tupaki-green-600 font-bold mt-2 flex items-center space-x-1">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  <span>2 actualizaciones incluidas</span>
+                </p>
+              </div>
+              
+              <ul class="space-y-2.5 text-xs text-slate-600">
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>0% comisiones de venta</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Catálogo digital activo</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-green-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Soporte técnico prioritario</span>
+                </li>
+                <li class="flex items-start space-x-2 text-tupaki-brown-800 font-medium">
+                  <i data-lucide="refresh-cw" class="text-tupaki-yellow-600 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>2 cambios/actualizaciones gratis</span>
+                </li>
+              </ul>
+            </div>
+            
+            <button 
+              onclick="redirectToWhatsApp('Semestral', '$2,400 MXN')" 
+              class="w-full mt-6 bg-slate-100 hover:bg-tupaki-brown-100 text-tupaki-brown-900 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-all"
+            >
+              <span>Contratar Plan</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- PLAN ANUAL (DESTACADO / RECOMENDADO) -->
+          <div class="bg-gradient-to-br from-tupaki-brown-900 to-tupaki-brown-850 text-white rounded-2xl p-5 flex flex-col justify-between shadow-md border-t-4 border-tupaki-yellow-400 relative overflow-hidden">
+            <div class="absolute top-3 right-3 bg-tupaki-yellow-500 text-tupaki-brown-950 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+              Popular
+            </div>
+            
+            <div class="space-y-4">
+              <div class="border-b border-white/10 pb-4">
+                <span class="text-[10px] font-bold text-tupaki-yellow-300 uppercase tracking-wider bg-white/10 px-2 py-0.5 rounded">AHORRO 30%</span>
+                <h3 class="font-bold text-lg text-white mt-1">Plan Anual</h3>
+                <div class="mt-2 flex items-baseline">
+                  <span class="text-3xl font-black text-white">$4,200</span>
+                  <span class="text-xs text-tupaki-brown-200 ml-1">MXN / año</span>
+                </div>
+                <p class="text-[11px] text-tupaki-yellow-400 font-bold mt-2 flex items-center space-x-1">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  <span>4 actualizaciones incluidas</span>
+                </p>
+              </div>
+              
+              <ul class="space-y-2.5 text-xs text-tupaki-brown-100">
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-yellow-400 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>0% comisiones de venta</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-yellow-400 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Catálogo digital prioritario</span>
+                </li>
+                <li class="flex items-start space-x-2">
+                  <i data-lucide="check" class="text-tupaki-yellow-400 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Soporte 24/7 y asesoría CANACO</span>
+                </li>
+                <li class="flex items-start space-x-2 text-tupaki-yellow-300 font-semibold">
+                  <i data-lucide="refresh-cw" class="text-tupaki-yellow-300 w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>4 cambios/actualizaciones gratis</span>
+                </li>
+              </ul>
+            </div>
+            
+            <button 
+              onclick="redirectToWhatsApp('Anual', '$4,200 MXN')" 
+              class="w-full mt-6 bg-tupaki-yellow-500 hover:bg-tupaki-yellow-600 text-tupaki-brown-950 font-black py-3 px-4 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-all shadow-md"
+            >
+              <span>Contratar Plan Anual</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Banner de Viabilidad Comercial Colectiva -->
+        <div class="bg-gradient-to-r from-tupaki-brown-50 via-white to-tupaki-yellow-50/40 rounded-2xl border-2 border-tupaki-brown-200 p-5 md:p-6 shadow-sm mt-8">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl text-center md:text-left">
+              <h4 class="font-bold text-base text-tupaki-brown-900 flex items-center justify-center md:justify-start space-x-2">
+                <i data-lucide="info" class="text-tupaki-yellow-600 w-5 h-5"></i>
+                <span>Garantía de Actualización e Impulso Tulancingo</span>
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Cada actualización contratada te da derecho a renovar tus precios, cambiar fotos de menú o agregar promociones de temporada sin pagar programadores externos. Las actualizaciones son válidas durante la vigencia de la suscripción.
+              </p>
+            </div>
+            <div class="bg-white border border-tupaki-brown-100 p-4 rounded-xl shadow-sm text-center shrink-0 w-full md:w-56">
+              <span class="text-xs text-slate-500 block">Punto de Equilibrio de Alianza</span>
+              <span class="text-2xl font-black text-tupaki-brown-900">1.1%</span>
+              <span class="text-[10px] text-slate-600 block mt-1">Afiliando a solo 182 de los 16,121 comercios locales</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Pie de página Institucional -->
+    <footer class="bg-tupaki-brown-100/40 border-t border-tupaki-brown-200/50 py-5 px-6 flex flex-col md:flex-row items-center justify-between text-[11px] text-tupaki-brown-800 font-semibold gap-3">
+      <div class="text-center md:text-left leading-normal">
+        © 2026 Plataforma Tecnológica Tupaki® · Tulancingo de Bravo, Hidalgo, México.<br class="hidden sm:inline" />
+        Iniciativa para la reactivación económica del comercio local, sustentable e inclusivo.
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <span class="text-slate-500">ODS ONU:</span>
+        <span class="bg-tupaki-green-100 border border-tupaki-green-300 text-tupaki-green-800 px-2.5 py-1 rounded-md font-extrabold uppercase tracking-wider shadow-sm">
+          Trabajo Decente y Crecimiento Económico
+        </span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN DE REINICIO PERSONALIZADO (Evita confirm() nativo) -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 border-t-4 border-red-500 text-center space-y-4">
+      <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h4 class="font-bold text-lg text-slate-900">¿Reiniciar la aplicación?</h4>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Se perderá todo el progreso de tu simulación, respuestas de madurez digital y el plan de trabajo guardado.
+        </p>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeResetModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-4 rounded-xl text-xs font-bold transition-all">
+          No, mantener datos
+        </button>
+        <button onclick="confirmReset()" class="w-1/2 bg-red-600 hover:bg-red-700 text-white py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-md">
+          Sí, reiniciar todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LÓGICA DE CONTROL DE LA APLICACIÓN (VANILLA JS) -->
+  <script>
+    // --- ESTADOS DE LA APLICACIÓN ---
+    let state = {
+      businessName: '',
+      municipality: 'Tulancingo de Bravo',
+      businessSector: 'Alimentos Preparados',
+      currentQuestionIdx: 0,
+      answers: {},
+      monthlySales: 18000,
+      selectedCompetitorId: 'didi',
+      customTupakiFee: 500,
+      completedTasks: {
+        task_catalog: false,
+        task_canaco: false,
+        task_staff: false,
+        task_payments: false,
+        task_launch: false
+      }
+    };
+
+    // --- BASE DE DATOS DE COMPETIDORES ---
+    const COMPETIDORES = {
+      didi: { name: 'Didi Food', comision: 30, color: '#ca8a04', desc: 'Comisión del 30% por pedido del mercado local.' },
+      wish: { name: 'Wish App', comision: 30, color: '#9a3412', desc: 'Comisión del 30% por intermediación.' },
+      goopy: { name: 'Goopy Delivery & Taxi', comision: 25, color: '#8c5e3c', desc: 'Comisión del 25% por entrega de comercio.' },
+      tulan: { name: 'Tulan Entrega', comision: 15, color: '#eab308', desc: 'Comisión del 15% por pedido realizado.' },
+      central: { name: 'Central Gastronomía', comision: 15, color: '#d97706', desc: 'Comisión del 15% limitada a giros de comida.' },
+      togly: { name: 'Togly / Flyz', comision: 10, color: '#5c3a21', desc: 'Comisión de menor rango, pero sujeta a terminales físicas.' }
+    };
+
+    // --- CUESTIONARIO DE MADUREZ DIGITAL ---
+    const PREGUNTAS_DIAGNOSTICO = [
+      {
+        id: 1,
+        question: "¿Cómo levantas y coordinas tus pedidos y entregas actualmente?",
+        options: [
+          { value: 1, label: "Lápiz y papel / Venta exclusivamente presencial en local", score: 10 },
+          { value: 2, label: "Mensajes manuales de WhatsApp y llamadas telefónicas directas", score: 20 },
+          { value: 3, label: "Plataformas de terceros que cobran comisión por pedido (Didi, Goopy, etc.)", score: 30 },
+          { value: 4, label: "Canal digital propio (Web o App de pedidos integrada de forma automática)", score: 40 }
+        ]
+      },
+      {
+        id: 2,
+        question: "¿Qué alternativas de pago brindas a tus clientes digitales?",
+        options: [
+          { value: 1, label: "Únicamente dinero en efectivo contra entrega", score: 10 },
+          { value: 2, label: "Transferencias bancarias manuales que verifico una a una", score: 20 },
+          { value: 3, label: "Terminal punto de venta física en tienda física", score: 30 },
+          { value: 4, label: "Pasarela de cobro integrada en línea que procesa pagos automáticamente", score: 40 }
+        ]
+      },
+      {
+        id: 3,
+        question: "¿Cuál es tu estrategia de promoción y captación de clientes locales?",
+        options: [
+          { value: 1, label: "No utilizo ni publico en medios digitales", score: 10 },
+          { value: 2, label: "Publicaciones orgánicas ocasionales en redes sociales (Facebook/Instagram)", score: 20 },
+          { value: 3, label: "Inversión activa pagada mediante herramientas publicitarias (Facebook Ads)", score: 30 },
+          { value: 4, label: "Estrategia consolidada con base de datos propia y posicionamiento web", score: 40 }
+        ]
+      },
+      {
+        id: 4,
+        question: "¿Registras la información de tus clientes recurrentes para fidelización?",
+        options: [
+          { value: 1, label: "No guardo ningún tipo de registro o historial de mis clientes", score: 10 },
+          { value: 2, label: "Guardo de forma desordenada en los contactos de mi teléfono celular", score: 20 },
+          { value: 3, label: "Tengo un registro básico en Excel con nombres y teléfonos", score: 30 },
+          { value: 4, label: "Utilizo un sistema integrado CRM para realizar campañas y fidelizar con cupones", score: 40 }
+        ]
+      },
+      {
+        id: 5,
+        question: "¿Tu equipo de trabajo tiene capacitación en ventas web o e-commerce?",
+        options: [
+          { value: 1, label: "Ninguna formación tecnológica, operamos de forma tradicional", score: 10 },
+          { value: 2, label: "Autoaprendizaje empírico según surgen las dudas o dificultades", score: 20 },
+          { value: 3, label: "Hemos tomado capacitaciones o talleres aislados de marketing digital", score: 30 },
+          { value: 4, label: "Capacitación continua y estructurada para operar canales electrónicos", score: 40 }
+        ]
+      }
+    ];
+
+    // --- CARGAR DATOS DESDE LOCALSTORAGE AL INICIAR ---
+    window.onload = function() {
+      const savedData = localStorage.getItem('tupaki_vivos_app_data');
+      if (savedData) {
+        try {
+          const parsed = JSON.parse(savedData);
+          if (parsed.businessName) {
+            state = { ...state, ...parsed };
+            // Llenar inputs del formulario con los guardados
+            document.getElementById('business-name').value = state.businessName;
+            document.getElementById('municipality').value = state.municipality;
+            document.getElementById('business-sector').value = state.businessSector;
+            document.getElementById('sales-slider').value = state.monthlySales;
+            document.getElementById('competitor-select').value = state.selectedCompetitorId;
+            document.getElementById('fee-slider').value = state.customTupakiFee;
+            
+            // Actualizar checklist visualmente
+            updateChecklistUI();
+            
+            // Si ya terminó el diagnóstico, ir directo a resultados
+            if (Object.keys(state.answers).length >= PREGUNTAS_DIAGNOSTICO.length) {
+              switchTab('results');
+            }
+          }
+        } catch(e) {
+          console.error("Error al cargar localStorage", e);
+        }
+      }
+      
+      // Inicializar Lucide Icons
+      lucide.createIcons();
+    };
+
+    // --- PERSISTENCIA: GUARDAR DATOS ---
+    function saveState() {
+      localStorage.setItem('tupaki_vivos_app_data', JSON.stringify(state));
+    }
+
+    // --- CONTROLADOR DE PESTAÑAS (TABS) ---
+    function switchTab(targetTab) {
+      // Ocultar todas las vistas
+      document.getElementById('view-welcome').classList.add('hidden');
+      document.getElementById('view-diagnostic').classList.add('hidden');
+      document.getElementById('view-results').classList.add('hidden');
+      document.getElementById('view-checklist').classList.add('hidden');
+      document.getElementById('view-organigrama').classList.add('hidden');
+
+      // Remover clases activas de los botones
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 text-tupaki-brown-900 hover:bg-tupaki-brown-200/50";
+      });
+
+      // Mostrar vista específica
+      if (targetTab === 'welcome') {
+        document.getElementById('view-welcome').classList.remove('hidden');
+        document.getElementById('tab-welcome').className = "tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 bg-tupaki-brown-800 text-white shadow-sm";
+      } else if (targetTab === 'diagnostic') {
+        // Si no se ha introducido un nombre, forzar bienvenida
+        if (!state.businessName) {
+          switchTab('welcome');
+          return;
+        }
+        // Validar si ya se terminó el diagnóstico
+        if (Object.keys(state.answers).length >= PREGUNTAS_DIAGNOSTICO.length) {
+          switchTab('results');
+          return;
+        }
+        document.getElementById('view-diagnostic').classList.remove('hidden');
+        document.getElementById('tab-diagnostic').className = "tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 bg-tupaki-brown-800 text-white shadow-sm";
+        renderQuestion();
+      } else if (targetTab === 'results') {
+        if (!state.businessName) {
+          switchTab('welcome');
+          return;
+        }
+        document.getElementById('view-results').classList.remove('hidden');
+        document.getElementById('tab-diagnostic').className = "tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 bg-tupaki-green-600 text-white shadow-sm";
+        updateSimulation();
+      } else if (targetTab === 'checklist') {
+        if (!state.businessName) {
+          switchTab('welcome');
+          return;
+        }
+        document.getElementById('view-checklist').classList.remove('hidden');
+        document.getElementById('tab-checklist').className = "tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 bg-tupaki-yellow-500 text-tupaki-brown-950 shadow-sm";
+        document.getElementById('checklist-business-name').textContent = state.businessName;
+      } else if (targetTab === 'organigrama') {
+        document.getElementById('view-organigrama').classList.remove('hidden');
+        document.getElementById('tab-organigrama').className = "tab-btn px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all font-bold shrink-0 bg-tupaki-brown-800 text-white shadow-sm";
+      }
+
+      // Re-inicializar Lucide Icons en caso de que aparezcan nuevos elementos
+      lucide.createIcons();
+    }
+
+    // --- INICIAR PROCESO DESDE BIENVENIDA ---
+    function startDiagnostic(event) {
+      event.preventDefault();
+      const bName = document.getElementById('business-name').value.trim();
+      if (!bName) return;
+
+      state.businessName = bName;
+      state.municipality = document.getElementById('municipality').value;
+      state.businessSector = document.getElementById('business-sector').value;
+      
+      // Reiniciar índice de pregunta si se cambia de comercio
+      state.currentQuestionIdx = 0;
+      state.answers = {};
+      
+      saveState();
+      switchTab('diagnostic');
+    }
+
+    // --- RENDERIZAR PREGUNTAS DEL DIAGNÓSTICO ---
+    function renderQuestion() {
+      const qIdx = state.currentQuestionIdx;
+      if (qIdx >= PREGUNTAS_DIAGNOSTICO.length) {
+        switchTab('results');
+        return;
+      }
+
+      const qData = PREGUNTAS_DIAGNOSTICO[qIdx];
+      
+      // Actualizar texto superior
+      document.getElementById('diagnostic-progress-text').textContent = `PREGUNTA ${qIdx + 1} DE ${PREGUNTAS_DIAGNOSTICO.length}`;
+      
+      const percent = Math.round((qIdx / PREGUNTAS_DIAGNOSTICO.length) * 100);
+      document.getElementById('diagnostic-percent').textContent = `${percent}% Completado`;
+      document.getElementById('diagnostic-progress-bar').style.width = `${percent + 20}%`;
+
+      // Setear título
+      document.getElementById('question-title').textContent = qData.question;
+
+      // Renderizar opciones
+      const optionsContainer = document.getElementById('question-options');
+      optionsContainer.innerHTML = '';
+
+      qData.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-tupaki-brown-50 hover:border-tupaki-brown-600 active:bg-tupaki-yellow-100/50 text-slate-800 font-medium text-sm md:text-base transition-all duration-200 shadow-sm flex items-center justify-between group";
+        btn.onclick = () => selectAnswer(qData.id, opt.score);
+        
+        btn.innerHTML = `
+          <span class="pr-4">${opt.label}</span>
+          <div class="w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0 group-hover:border-tupaki-brown-600 group-hover:bg-tupaki-yellow-400 transition-all">
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-tupaki-brown-950"></i>
+          </div>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      lucide.createIcons();
+    }
+
+    // --- SELECCIONAR RESPUESTA ---
+    function selectAnswer(questionId, score) {
+      state.answers[questionId] = score;
+      state.currentQuestionIdx += 1;
+      saveState();
+
+      if (state.currentQuestionIdx >= PREGUNTAS_DIAGNOSTICO.length) {
+        switchTab('results');
+      } else {
+        renderQuestion();
+      }
+    }
+
+    // --- CALCULAR RESULTADOS DE MADUREZ ---
+    function calculateMaturity() {
+      const vals = Object.values(state.answers);
+      if (vals.length === 0) return { score: 0, title: "Semilla Digital", desc: "", tip: "", percentOffset: 376.8 };
+      
+      const total = vals.reduce((acc, curr) => acc + curr, 0);
+      const score = Math.round((total / (PREGUNTAS_DIAGNOSTICO.length * 40)) * 100);
+
+      let title = "";
+      let desc = "";
+      let tip = "";
+
+      if (score <= 40) {
+        title = "Semilla Digital";
+        desc = "Tu negocio conserva un modelo de operación puramente tradicional. Estás perdiendo la gran ventana de oportunidades y clientes que ya compran digitalmente en Hidalgo.";
+        tip = "Te sugerimos digitalizar un catálogo de productos inicial y sumarte a los talleres presenciales gratuitos impartidos en alianza con la CANACO Tulancingo.";
+      } else if (score <= 75) {
+        title = "Brote Digital Activo";
+        desc = "Ya utilizas herramientas móviles (como WhatsApp) o apps externas, pero tus procesos siguen demandando mucho esfuerzo manual o merman tus utilidades de forma agresiva.";
+        tip = "Tu reto primordial es canalizar tus pedidos hacia una plataforma web propia de Tupaki que consolide tu marca local con comisiones nulas.";
+      } else {
+        title = "Fuerza Digital Local";
+        desc = "¡Felicidades! Tienes un amplio conocimiento de la venta en línea. Tu objetivo prioritario debe ser eficientizar la entrega y fidelizar clientes locales recurrentes.";
+        tip = "Enfócate en automatizar tus bases de datos mediante promociones exclusivas y el sistema de prepago de Tupaki.";
+      }
+
+      // 376.8 es el stroke-dasharray para radio 60
+      const dashOffset = 376.8 - (376.8 * score) / 100;
+
+      return { score, title, desc, tip, dashOffset };
+    }
+
+    // --- ACTUALIZAR SIMULADOR Y RETORNO DE INVERSIÓN ---
+    function updateSimulation() {
+      // Recuperar valores de los sliders
+      const sales = parseInt(document.getElementById('sales-slider').value);
+      const competitorId = document.getElementById('competitor-select').value;
+      const tFee = parseInt(document.getElementById('fee-slider').value);
+
+      state.monthlySales = sales;
+      state.selectedCompetitorId = competitorId;
+      state.customTupakiFee = tFee;
+      saveState();
+
+      // Formatear pantallas
+      const formattedSales = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(sales);
+      document.getElementById('sales-display').textContent = `${formattedSales} MXN`;
+      document.getElementById('fee-display').textContent = `$${tFee} MXN / mes`;
+
+      // Obtener datos del competidor seleccionado
+      const comp = COMPETIDORES[competitorId];
+      document.getElementById('competitor-desc').textContent = `* ${comp.desc}`;
+
+      // Cálculos Financieros
+      const compComisionMensual = sales * (comp.comision / 100);
+      const comAnualCompetidor = compComisionMensual * 12;
+      const comAnualTupaki = tFee * 12;
+
+      const ahorroMensual = Math.max(0, compComisionMensual - tFee);
+      const ahorroAnual = ahorroMensual * 12;
+
+      // Actualizar indicadores HTML
+      document.getElementById('saving-annual').textContent = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(ahorroAnual) + " MXN";
+      document.getElementById('saving-monthly').textContent = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(ahorroMensual) + " MXN";
+
+      // Actualizar etiquetas del gráfico
+      document.getElementById('chart-competitor-label').textContent = comp.name;
+      document.getElementById('chart-competitor-val').textContent = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(comAnualCompetidor);
+      document.getElementById('chart-tupaki-val').textContent = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(comAnualTupaki);
+
+      // Calcular alturas de barras proporcionales
+      const maxVal = Math.max(comAnualCompetidor, comAnualTupaki, 1);
+      const hComp = (comAnualCompetidor / maxVal) * 100;
+      const hTupaki = (comAnualTupaki / maxVal) * 100;
+
+      const compBar = document.getElementById('chart-competitor-bar');
+      if (compBar) {
+        compBar.style.height = `${hComp}%`;
+        compBar.style.backgroundColor = comp.color;
+      }
+      const tpkBar = document.getElementById('chart-tupaki-bar');
+      if (tpkBar) {
+        tpkBar.style.height = `${hTupaki}%`;
+      }
+
+      // Actualizar datos de diagnóstico en la vista de resultados
+      const maturity = calculateMaturity();
+      document.getElementById('results-business-name').textContent = state.businessName;
+      document.getElementById('results-tier-title').textContent = maturity.title;
+      document.getElementById('results-tier-desc').textContent = maturity.desc;
+      document.getElementById('results-tier-tip').textContent = maturity.tip;
+      document.getElementById('results-score-text').textContent = maturity.score;
+      
+      const scoreCircle = document.getElementById('results-score-circle');
+      if (scoreCircle) {
+        scoreCircle.style.strokeDashoffset = maturity.dashOffset;
+      }
+
+      // Contexto local
+      document.getElementById('results-municipality-label').textContent = state.municipality;
+      document.getElementById('results-sector-label').textContent = state.businessSector;
+    }
+
+    // --- CONTROLADOR DE TAREAS (CHECKLIST) ---
+    function toggleTask(taskId) {
+      state.completedTasks[taskId] = !state.completedTasks[taskId];
+      saveState();
+      updateChecklistUI();
+    }
+
+    function updateChecklistUI() {
+      let completedCount = 0;
+      
+      const tasks = ['task_catalog', 'task_canaco', 'task_staff', 'task_payments', 'task_launch'];
+      
+      tasks.forEach(t => {
+        const domId = t.replace('_', '-');
+        const card = document.getElementById(domId);
+        const checkbox = document.getElementById('check-box-' + t.split('_')[1]);
+        
+        if (card && checkbox) {
+          const checkIcon = checkbox.querySelector('i');
+
+          if (state.completedTasks[t]) {
+            completedCount += 1;
+            card.className = "task-card cursor-pointer w-full text-left p-4 rounded-xl border border-tupaki-green-300 bg-tupaki-green-50/50 text-slate-600 transition-all flex items-start space-x-3.5";
+            checkbox.className = "w-5 h-5 rounded-md border border-tupaki-green-600 bg-tupaki-green-600 flex items-center justify-center shrink-0 mt-0.5 transition-all";
+            if (checkIcon) checkIcon.classList.remove('hidden');
+          } else {
+            card.className = "task-card cursor-pointer w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-tupaki-brown-50 text-slate-800 transition-all flex items-start space-x-3.5";
+            checkbox.className = "w-5 h-5 rounded-md border border-slate-300 bg-white flex items-center justify-center shrink-0 mt-0.5 transition-all";
+            if (checkIcon) checkIcon.classList.add('hidden');
+          }
+        }
+      });
+
+      const counter = document.getElementById('checklist-counter');
+      if (counter) {
+        counter.textContent = `${completedCount} de 5 Completados`;
+      }
+    }
+
+    // --- INTEGRACIÓN CON WHATSAPP DINÁMICO ---
+    function redirectToWhatsApp(planName, price) {
+      const business = state.businessName || "Mi Comercio";
+      const location = state.municipality || "Hidalgo";
+      const sector = state.businessSector || "Local";
+      const phone = "527751234567"; // Número de contacto para Tulancingo de Bravo, Hidalgo
+
+      // Generar texto predefinido e interactivo
+      const text = `¡Hola Tupaki! Me interesa contratar el *Plan ${planName} (${price})* para mi negocio *"${business}"* ubicado en *${location}* (giro: ${sector}). Me gustaría activar la digitalización del catálogo e iniciar la transición sin comisiones.`;
+      
+      const encodedText = encodeURIComponent(text);
+      window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank');
+    }
+
+    // --- SISTEMA DE MODAL INTEGRADO PARA EVITAR NATIVE CONFIRM() ---
+    function showResetModal() {
+      document.getElementById('reset-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      localStorage.removeItem('tupaki_vivos_app_data');
+      state = {
+        businessName: '',
+        municipality: 'Tulancingo de Bravo',
+        businessSector: 'Alimentos Preparados',
+        currentQuestionIdx: 0,
+        answers: {},
+        monthlySales: 18000,
+        selectedCompetitorId: 'didi',
+        customTupakiFee: 500,
+        completedTasks: {
+          task_catalog: false,
+          task_canaco: false,
+          task_staff: false,
+          task_payments: false,
+          task_launch: false
+        }
+      };
+      
+      // Limpiar inputs en la interfaz
+      document.getElementById('business-name').value = '';
+      document.getElementById('municipality').value = 'Tulancingo de Bravo';
+      document.getElementById('business-sector').value = 'Alimentos Preparados';
+      document.getElementById('sales-slider').value = 18000;
+      document.getElementById('fee-slider').value = 500;
+      document.getElementById('competitor-select').value = 'didi';
+
+      updateChecklistUI();
+      closeResetModal();
+      switchTab('welcome');
+    }
+  </script>
+</body>
+</html>
